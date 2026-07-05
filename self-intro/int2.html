@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自己紹介</title>
+    <style>
+        /* 全体のリセットとベース設定 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #cde0ff;
+            color: #ffffff;
+            /* スクロールを許可するため height: 100vh と overflow: hidden を削除 */
+            overflow-x: hidden; /* 横スクロールだけは防ぐ */
+            position: relative;
+        }
+
+        /* --- サイドバー（スクロールしても追従するように fixed に変更） --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100px;
+            height: 100vh;
+            border-right: 1px dashed rgba(255, 255, 255, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 40px;
+            z-index: 50;
+        }
+
+        /* ハンバーガーメニューのクリックエリアを拡大 */
+        .hamburger-wrapper {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-bottom: 40px;
+            transition: 0.3s;
+        }
+        
+        .hamburger-wrapper:hover {
+            opacity: 0.7;
+        }
+
+        .hamburger {
+            width: 30px;
+            height: 2px;
+            background-color: white;
+            position: relative;
+        }
+        .hamburger::before, .hamburger::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 2px;
+            background-color: white;
+            left: 0;
+            transition: 0.3s;
+        }
+        .hamburger::before { top: -8px; }
+        .hamburger::after { top: 8px; }
+
+        /* 縦書きボタン */
+        .vertical-btn {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            border: 1px solid white;
+            border-radius: 30px;
+            padding: 20px 10px;
+            font-size: 14px;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- スライドメニュー --- */
+        .slide-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #333;
+            z-index: 100;
+            transition: left 0.4s ease-in-out;
+            padding: 50px 30px;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .slide-menu.open {
+            left: 0;
+        }
+
+        .close-btn {
+            font-size: 30px;
+            cursor: pointer;
+            text-align: right;
+            margin-bottom: 40px;
+            font-weight: 100;
+        }
+
+        .slide-menu ul {
+            list-style: none;
+        }
+
+        .slide-menu li {
+            margin-bottom: 25px;
+            font-size: 18px;
+            letter-spacing: 0.1em;
+        }
+
+        .slide-menu a {
+            text-decoration: none;
+            color: #333;
+            transition: color 0.2s;
+        }
+
+        .slide-menu a:hover {
+            color: #cde0ff;
+        }
+
+        /* --- ページ全体のラッパー（サイドバーの幅だけ右にずらす） --- */
+        .page-wrapper {
+            margin-left: 100px; /* サイドバーの width と同じ */
+            width: calc(100% - 100px);
+        }
+
+        /* --- 1画面目（ヒーローセクション） --- */
+        .hero-section {
+            position: relative;
+            height: 100vh; /* 画面いっぱいの高さ */
+            display: flex;
+            flex-direction: column;
+            padding-left: 50px;
+        }
+
+        .back-arrow {
+            font-size: 40px;
+            font-weight: 100;
+            margin-top: 20px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: 6vw;
+            line-height: 1.1;
+            letter-spacing: 0.1em;
+            margin-top: 20px;
+            position: relative;
+            z-index: 10;
+            text-shadow: 0px 0px 10px rgba(205, 224, 255, 0.3);
+        }
+
+        .small {
+            font-size: 40%;
+            opacity: 0.8;
+            font-weight: normal;
+        }
+
+        /* スクロールを促すテキスト */
+        .scroll-down {
+            position: absolute;
+            bottom: 40px;
+            left: 50px;
+            font-size: 14px;
+            letter-spacing: 0.1em;
+            opacity: 0.8;
+            z-index: 10;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        /* 右側の大きな円形画像（サイズを少し小さく変更） */
+        .hero-image-container {
+            position: absolute;
+            top: -5%;
+            right: -5%;
+            width: 60vw; /* 元75vwから縮小 */
+            height: 110vh; /* 元120vhから縮小 */
+            border-radius: 50%;
+            background-color: #f7eedf;
+            background-image: url('unnamed.jpg');
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+            box-shadow: -20px 0 0 0 rgba(255, 255, 255, 0.8);
+        }
+
+        /* --- 2画面目（スクロール後の自己紹介エリア） --- */
+        .profile-section {
+            padding: 100px 50px;
+            min-height: 100vh; /* ここも1画面分の高さを確保 */
+            display: flex;
+            flex-direction: column;
+            gap: 80px; /* 項目間の縦の余白 */
+            justify-content: center; /* 縦の中央に配置 */
+            position: relative;
+            z-index: 10;
+        }
+
+        .profile-item {
+            max-width: 600px;
+        }
+
+        .profile-item h2 {
+            font-size: 28px;
+            font-weight: normal;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-item .jp-text {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        .profile-item .desc {
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="slide-menu" id="slideMenu">
+        <div class="close-btn" id="closeBtn">✕</div>
+        <ul>
+            <li><a href="#">Profile</a></li>
+            <li><a href="#">Hobby</a></li>
+        </ul>
+    </nav>
+
+    <aside class="sidebar">
+        <div class="hamburger-wrapper" id="hamburgerBtn">
+            <div class="hamburger"></div>
+        </div>
+        <div class="vertical-btn">
+            <span></span> MENU
+        </div>
+    </aside>
+
+    <div class="page-wrapper">
+        
+        <section class="hero-section">
+            <div class="back-arrow">←</div>
+            
+            <h1 class="hero-title">
+                <span class="small">introduction</span><br>
+                Shogo<br>
+                Asakawa
+            </h1>
+
+            <div class="scroll-down">Scroll Down ↓</div>
+
+            <div class="hero-image-container"></div>
+        </section>
+
+        <section class="profile-section">
+            <div class="profile-item">
+                <h2>Profile <span style="background: white; color: #cde0ff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; justify-content: center; align-items: center; font-size: 16px;">→</span></h2>
+                <p class="jp-text">出身</p>
+                <p class="desc">東京都出身。18歳のドブカス。</p>
+            </div>
+            
+            <div class="profile-item">
+                <h2>Hobby <span style="background: white; color: #cde0ff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; justify-content: center; align-items: center; font-size: 16px;">→</span></h2>
+                <p class="jp-text">趣味</p>
+                <p class="desc">飲酒運転、妊娠・中絶</p>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const slideMenu = document.getElementById('slideMenu');
+
+        hamburgerBtn.addEventListener('click', () => {
+            slideMenu.classList.add('open');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            slideMenu.classList.remove('open');
+        });
+    </script>
+
+</body>
+</html>
